@@ -281,6 +281,8 @@ def endpoint_profile(
             return AudioProfile(ARK_AGENT_PLAN_VOICES, True, (0.5, 2.0))
         case "minimax-tts":
             return AudioProfile(MINIMAX_VOICES if model in _T2A_MODELS else (), True, (0.5, 2.0))
+        case "openai-tts" if model == "IndexTTS-2.5":
+            return AudioProfile((VoiceOption(id="xiaohe", label="xiaohe"),), True, (0.5, 2.0))
         case "openai-tts":
             return AudioProfile(
                 _OPENAI_BY_MODEL.get(model, ()) if official_host else (), True, (0.25, 4.0) if official_host else None

@@ -1,0 +1,96 @@
+{
+  "kind": "declarative",
+  "schema_version": "1.0.0",
+  "meta": {
+    "name": "RainNexus · MiniMax H3 Video",
+    "author": "ArcReel",
+    "version": "1.0.0",
+    "hints": {
+      "suggested_models": [
+        {
+          "id": "minimaxh3-video-tela"
+        }
+      ]
+    }
+  },
+  "auth": {
+    "headers": {
+      "Authorization": "Bearer {{ api_key }}"
+    }
+  },
+  "inputs": {
+    "first_frame": {
+      "source": "start_image",
+      "encoding": "data_uri"
+    },
+    "last_frame": {
+      "source": "end_image",
+      "encoding": "data_uri"
+    }
+  },
+  "enum_maps": {
+    "resolution": {
+      "480p": "480p",
+      "480P": "480p",
+      "720p": "720p",
+      "720P": "720p",
+      "1080p": "1080p",
+      "1080P": "1080p"
+    }
+  },
+  "defaults": {
+    "resolution": "720p",
+    "duration": 5
+  },
+  "submit": {
+    "method": "POST",
+    "url": "{{ base_url }}/api/minimaxh3-video/v1/videos",
+    "body": {
+      "prompt": "{{ prompt }}",
+      "duration": "{{ duration }}",
+      "resolution": "{{ resolution }}",
+      "seed": "{{ seed }}",
+      "first_frame": "{{ inputs.first_frame }}",
+      "last_frame": "{{ inputs.last_frame }}"
+    },
+    "extract": {
+      "task_id": [
+        "$.data.id"
+      ],
+      "error": [
+        "$.message"
+      ]
+    }
+  },
+  "poll": {
+    "method": "GET",
+    "url": "{{ base_url }}/api/minimaxh3-video/v1/predictions/{{ task_id }}/result",
+    "expire_on_404": false,
+    "extract": {
+      "status": [
+        "$.data.status"
+      ],
+      "video_url": [
+        "$.data.outputs[0]"
+      ],
+      "error": [
+        "$.message"
+      ]
+    }
+  },
+  "status_map": {
+    "created": "queued",
+    "processing": "running",
+    "failed": "failed",
+    "cancelled": "failed",
+    "timeout": "failed",
+    "completed": "succeeded"
+  },
+  "capabilities": {
+    "first_frame": true,
+    "last_frame": true,
+    "max_reference_images": 0,
+    "max_prompt_chars": 8192,
+    "audio_track": "always_on"
+  }
+}

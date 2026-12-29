@@ -90,6 +90,8 @@ class OpenAIAudioBackend:
             "voice": request.voice,
             "response_format": audio_format_for(request.output_path, _SUPPORTED_RESPONSE_FORMATS),
         }
+        if self._model == "IndexTTS-2.5" and (len(request.text) > 2000 or kwargs["response_format"] != "wav"):
+            raise ValueError("IndexTTS-2.5 requires WAV and up to 2000 characters")
         if request.speed is not None:
             kwargs["speed"] = request.speed
 

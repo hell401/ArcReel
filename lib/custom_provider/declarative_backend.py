@@ -10,6 +10,7 @@ import asyncio
 import logging
 import mimetypes
 import re
+import uuid
 from collections.abc import Awaitable, Callable, Collection, Generator, Mapping, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass
@@ -583,9 +584,23 @@ class DeclarativeJobEngine[StateT: JobState]:
     async def submit(self, client: httpx2.AsyncClient, context: Mapping[str, object], call: JobCall) -> str:
         """发提交请求并取供应商任务 id。"""
         section = self._definition["submit"]
+        if self._model == "minimaxh3-video-tela" and section["url"].endswith("/api/minimaxh3-video/v1/videos"):
+            from lib.custom_provider.rainnexus import submit_h3
+
+            rendered = self._render(section, context)
+            key = str(uuid.uuid4())
+
+            async def send_h3() -> httpx2.Response:
+                return await submit_h3(client, rendered, key, context.get("aspect_ratio"))
+
+            post_request = send_h3
+        else:
+            post_request = None
 
         async def post() -> httpx2.Response:
-            response = await self._send_without_status(client, section, context)
+            response = (
+                await post_request() if post_request else await self._send_without_status(client, section, context)
+            )
             if response.status_code >= 400:
                 await self._record_response(response, call, "submit")
             return response
@@ -763,6 +778,11 @@ class DeclarativeJobEngine[StateT: JobState]:
         trusted_origins: Collection[Origin],
     ) -> None:
         """把产物地址下载到 ``output_path``，体积超过 ``max_bytes`` 即中止。"""
+        # RainNexus signs its own short-lived media URLs, including same-origin downloads.
+        if self._source_definition["submit"]["url"].endswith(
+            ("/api/minimaxh3-video/v1/videos", "/api/v1/images/generations")
+        ) and self._model in {"minimaxh3-video-tela", "qwen-image-2.1", "minimaxh3-image-tela", "moss-image"}:
+            trusted_origins = ()
         credential_origin = url_origin(url)
         rendered = (
             self._render({"method": "GET", "url": url}, context) if credential_origin in trusted_origins else None

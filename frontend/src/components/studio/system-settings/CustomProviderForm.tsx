@@ -635,6 +635,37 @@ export function CustomProviderForm({
           <h3 id={connectionHeadingId} className="text-base font-medium">
             {t("cp_connection_heading")}
           </h3>
+          {!existing && !sponsor && !isComfyui && !value.baseUrl && !value.apiKey && !models.length && (
+            <Button type="button" variant="outline" size="sm" className="self-start" onClick={() => {
+              invalidateTest();
+              setValue((prev) => ({
+                ...prev,
+                displayName: "RainNexus",
+                baseUrl: "https://nexus.raindroprule.com",
+                pickedFormat: "openai",
+                noApiKey: false,
+                models: [
+                  newModelRow({ model_id: "glm-5.3-flash", endpoint: "openai-chat", is_default: true }),
+                  newModelRow({ model_id: "qwen-image-2.1", endpoint: "rainnexus-qwen-image", resolution: "1K", is_default: true }),
+                  newModelRow({ model_id: "minimaxh3-image-tela", endpoint: "rainnexus-minimax-image", resolution: "1K" }),
+                  newModelRow({ model_id: "moss-image", endpoint: "rainnexus-moss-image", resolution: "1K" }),
+                  newModelRow({
+                    model_id: "minimaxh3-video-tela",
+                    endpoint: "rainnexus-h3-video",
+                    resolution: "720p",
+                    is_default: true,
+                    capability_overrides: {
+                      resolutions: ["480p", "720p", "1080p"],
+                      durations: Array.from({ length: 15 }, (_, index) => index + 1),
+                      duration_constraints: { by_resolution: { "1080p": [1, 2, 3, 4, 5, 6, 7, 8] } },
+                    },
+                  }),
+                  newModelRow({ model_id: "IndexTTS-2.5", endpoint: "openai-tts", is_default: true,
+                    path_overrides: { generate: "/api/indextts/audio/speech" } }),
+                ],
+              }));
+            }}>RainNexus</Button>
+          )}
           <FieldRow label={t("cp_name_label")} htmlFor={nameId}>
             <Input
               id={nameId}

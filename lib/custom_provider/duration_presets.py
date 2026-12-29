@@ -34,6 +34,7 @@ PRESETS: list[tuple[re.Pattern[str], list[int]]] = [
     (re.compile(r"grok[-.]?imagine", re.I), list(range(1, 16))),
     (re.compile(r"vidu", re.I), list(range(1, 17))),
     (re.compile(r"pixverse|^v[56](\.\d+)?$", re.I), list(range(1, 16))),
+    (re.compile(r"^minimaxh3-video-tela$", re.I), list(range(1, 16))),
     (re.compile(r"minimax-h3", re.I), list(range(4, 16))),
     (re.compile(r"hailuo", re.I), [6]),
     (re.compile(r"wan[-_]?\d", re.I), [4, 5]),

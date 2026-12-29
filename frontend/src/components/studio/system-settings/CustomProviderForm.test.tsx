@@ -98,6 +98,42 @@ describe("CustomProviderForm", () => {
     vi.spyOn(API, "listProviderModels").mockResolvedValue({ models: [], discoverable: false });
   });
 
+  it("saves a ready-to-use RainNexus preset with one key and the IndexTTS route", async () => {
+    vi.mocked(API.listEndpointCatalog).mockResolvedValue({
+      endpoints: [
+        CHAT_ENDPOINT,
+        ...["rainnexus-qwen-image", "rainnexus-minimax-image", "rainnexus-moss-image"].map(
+          (key) => ({ ...IMAGE_ENDPOINT, key }),
+        ),
+        { ...CHAT_ENDPOINT, key: "rainnexus-h3-video", media_type: "video" },
+        { ...CHAT_ENDPOINT, key: "openai-tts", media_type: "audio", requests: [
+          { name: "generate", display_name_key: "cp_request_generate", default_path: "/audio/speech", placeholders: [], base_url_rule: "append_v1" },
+        ] },
+      ],
+    });
+    renderForm();
+    await waitFor(() => expect(useEndpointCatalogStore.getState().initialized).toBe(true));
+    fireEvent.click(screen.getByRole("button", { name: "RainNexus" }));
+    expect(screen.getByLabelText("接口地址")).toHaveValue("https://nexus.raindroprule.com");
+    fireEvent.change(screen.getByLabelText("密钥"), { target: { value: "example-key" } });
+    fireEvent.click(screen.getByRole("button", { name: "保存" }));
+    await waitFor(() => expect(API.createCustomProvider).toHaveBeenCalledOnce());
+    const [payload] = vi.mocked(API.createCustomProvider).mock.calls[0];
+    expect(payload).toMatchObject({ display_name: "RainNexus", api_key: "example-key", discovery_format: "openai" });
+    expect(payload.models).toHaveLength(6);
+    expect(payload.models).toEqual(expect.arrayContaining([
+      expect.objectContaining({ endpoint: "openai-chat", is_default: true }),
+      expect.objectContaining({ endpoint: "rainnexus-qwen-image", is_default: true }),
+      expect.objectContaining({ endpoint: "rainnexus-minimax-image", model_id: "minimaxh3-image-tela" }),
+      expect.objectContaining({ endpoint: "rainnexus-moss-image", model_id: "moss-image" }),
+      expect.objectContaining({ endpoint: "openai-tts", path_overrides: { generate: "/api/indextts/audio/speech" } }),
+    ]));
+    expect(payload.models.find((m) => m.endpoint === "rainnexus-h3-video")).toMatchObject({
+      resolution: "720p",
+      capability_overrides: { duration_constraints: { by_resolution: { "1080p": [1, 2, 3, 4, 5, 6, 7, 8] } } },
+    });
+  });
+
   it("retains the new provider draft through catalog failure and retry", async () => {
     const initial = createDeferred<{ providers: [] }>();
     vi.spyOn(API, "getProviders").mockReturnValueOnce(initial.promise).mockResolvedValue({ providers: [] });
