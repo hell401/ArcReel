@@ -18,6 +18,8 @@
 
 ## RainNexus · 快速开始
 
+**[从源码构建](#快速开始)** · [下载 RainNexus 源码 ZIP](https://github.com/hell401/ArcReel/archive/refs/heads/main.zip)
+
 **图像** · Qwen Image 2.1 / MiniMax H3 Image / MOSS Image<br>
 **有声视频** · MiniMax H3 (16:9) &nbsp; · &nbsp; **配音** · IndexTTS-2.5 (WAV) &nbsp; · &nbsp; **文本** · GLM 5.3 Flash
 
@@ -37,14 +39,12 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/ArcReel/ArcReel/releases/latest"><img src="https://img.shields.io/github/v/release/ArcReel/ArcReel?style=flat-square&label=release" alt="Release"></a>
-  <a href="https://hub.docker.com/r/arcreel/arcreel"><img src="https://img.shields.io/docker/pulls/arcreel/arcreel?style=flat-square&logo=docker&logoColor=white&label=docker%20pulls" alt="Docker"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-2ea44f?style=flat-square" alt="License"></a>
   <a href="https://github.com/ArcReel/ArcReel"><img src="https://img.shields.io/github/stars/ArcReel/ArcReel?style=flat-square" alt="Stars"></a>
 </p>
 
 <p align="center">
-  <a href="https://arc-reel.com"><strong>官网 / 桌面版下载</strong></a>
+  <a href="https://github.com/hell401/ArcReel/archive/refs/heads/main.zip"><strong>下载 RainNexus 源码 ZIP</strong></a>
   ·
   <a href="#快速开始">快速开始</a>
   ·
@@ -165,28 +165,18 @@ ArcReel 支持旁白、剧情和广告三类创作。创作者可以让 Agent �
 
 ## 快速开始
 
-### 桌面版
+### RainNexus · Docker Compose
 
-从 [GitHub Releases](https://github.com/ArcReel/ArcReel/releases/latest) 或[官网](https://arc-reel.com)下载安装包，无需安装 Docker：
-
-- **macOS**：仅支持 Apple Silicon（`arm64`），下载 `.dmg`。应用已签名并经过 Apple 公证。
-- **Windows**：支持 x64，下载 `-x64-setup.exe`。安装包暂未签名，首次运行时 Windows SmartScreen 可能弹出警告。
-
-桌面版目前处于 Beta 阶段。安装步骤和数据目录见[安装桌面版](https://docs.arc-reel.com/guide/getting-started#install-desktop)。已有 Docker 或源码部署时，见[迁移到桌面版](https://docs.arc-reel.com/ops/deployment#migrate-to-desktop)。
-
-### Docker 自托管
-
-准备好 Docker 和 Docker Compose 后，执行以下命令：
+本 Fork 从本地源码构建前端和后端。请使用 Docker Compose v2 或更新版本，并保留命令中的两个 `-f` 参数。只运行默认 Compose 文件会拉取上游镜像。使用 ZIP 时解压后进入 `ArcReel-main/deploy`，从复制配置这一步开始。
 
 ```bash
-git clone https://github.com/ArcReel/ArcReel.git
+git clone --branch main --single-branch https://github.com/hell401/ArcReel.git
 cd ArcReel/deploy
-
-cp .env.example .env
-docker compose up -d
+test -f .env || cp .env.example .env
+docker compose -f docker-compose.yml -f compose.rainnexus.yaml up -d --build
 ```
 
-如果拉取镜像失败，可改用 `ghcr.io` 镜像、配置代理或本地构建，见[镜像拉取失败时的替代方案](https://docs.arc-reel.com/ops/deployment#image-pull-alternatives)。
+检查 `docker compose -f docker-compose.yml -f compose.rainnexus.yaml images` 的输出，应使用本地镜像 `arcreel-rainnexus:local`。更新前备份项目和配置，在克隆目录执行 `git pull --ff-only origin main`，再从 `deploy` 目录重跑上述构建命令。
 
 打开浏览器访问 <http://localhost:1241>，使用默认用户名 `admin` 登录。如果 `AUTH_PASSWORD` 留空，首次启动时会自动生成随机密码并写回 `deploy/.env`。
 
@@ -196,9 +186,10 @@ docker compose up -d
 
 进入 **设置** 页面，配置 ArcReel Agent 以及文本、图像、视频等生成能力，随后即可创建项目开始制作。
 
-完整的首次使用流程见 [完整入门教程](https://docs.arc-reel.com/guide/getting-started)；生产部署、升级、备份和反向代理见 [部署与运维](https://docs.arc-reel.com/ops/deployment)。
 
 ## 文档
+
+以下为上游参考资料。安装和升级 RainNexus 版请按本页的双文件 Compose 命令操作。
 
 - [入门教程](https://docs.arc-reel.com/guide/getting-started)和[文档首页](https://docs.arc-reel.com/)提供创作说明和主题索引。
 - [部署与运维](https://docs.arc-reel.com/ops/deployment)说明部署、升级与备份。

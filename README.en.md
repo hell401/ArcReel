@@ -18,6 +18,8 @@
 
 ## RainNexus · Quick start
 
+**[Build from source](#quick-start)** · [RainNexus source ZIP](https://github.com/hell401/ArcReel/archive/refs/heads/main.zip)
+
 **Images** · Qwen Image 2.1 / MiniMax H3 Image / MOSS Image<br>
 **Video with audio** · MiniMax H3 (16:9) &nbsp; · &nbsp; **Speech** · IndexTTS-2.5 (WAV) &nbsp; · &nbsp; **Text** · GLM 5.3 Flash
 
@@ -37,14 +39,12 @@ For images alone, you can [import the three image endpoints](docs/rainnexus.md#e
 </p>
 
 <p align="center">
-  <a href="https://github.com/ArcReel/ArcReel/releases/latest"><img src="https://img.shields.io/github/v/release/ArcReel/ArcReel?style=flat-square&label=release" alt="Release"></a>
-  <a href="https://hub.docker.com/r/arcreel/arcreel"><img src="https://img.shields.io/docker/pulls/arcreel/arcreel?style=flat-square&logo=docker&logoColor=white&label=docker%20pulls" alt="Docker"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-2ea44f?style=flat-square" alt="License"></a>
   <a href="https://github.com/ArcReel/ArcReel"><img src="https://img.shields.io/github/stars/ArcReel/ArcReel?style=flat-square" alt="Stars"></a>
 </p>
 
 <p align="center">
-  <a href="https://arc-reel.com"><strong>Website / Desktop Download</strong></a>
+  <a href="https://github.com/hell401/ArcReel/archive/refs/heads/main.zip"><strong>RainNexus source ZIP</strong></a>
   ·
   <a href="#quick-start">Quick Start</a>
   ·
@@ -165,28 +165,18 @@ Import a novel, screenplay, or product assets, or start from a story idea or a b
 
 ## Quick Start
 
-### Desktop app
+### RainNexus · Docker Compose
 
-Download the installer from [GitHub Releases](https://github.com/ArcReel/ArcReel/releases/latest) or the [ArcReel website](https://arc-reel.com). Docker is not required.
-
-- **macOS**: Apple Silicon (`arm64`) only. Download the `.dmg` file. The app is signed and notarized by Apple.
-- **Windows**: x64. Download the `-x64-setup.exe` file. The installer is currently unsigned, so Windows SmartScreen may show a warning on first run.
-
-The desktop app is in beta. For installation steps and data folders, see [Install the desktop app](https://docs.arc-reel.com/en/guide/getting-started#install-desktop). If you already run ArcReel with Docker or from source, see [Move to the desktop app](https://docs.arc-reel.com/en/ops/deployment#migrate-to-desktop).
-
-### Self-host with Docker
-
-Install Docker and Docker Compose, then run:
+Build the UI and server from this fork with Docker Compose v2 or later. Keep both `-f` options. The default Compose file alone pulls the upstream image. For the ZIP, extract it, enter `ArcReel-main/deploy` and start at the configuration step.
 
 ```bash
-git clone https://github.com/ArcReel/ArcReel.git
+git clone --branch main --single-branch https://github.com/hell401/ArcReel.git
 cd ArcReel/deploy
-
-cp .env.example .env
-docker compose up -d
+test -f .env || cp .env.example .env
+docker compose -f docker-compose.yml -f compose.rainnexus.yaml up -d --build
 ```
 
-If the image pull fails, use the `ghcr.io` image, configure a proxy, or build locally. See [Alternatives When Image Pulls Fail](https://docs.arc-reel.com/en/ops/deployment#image-pull-alternatives).
+Run `docker compose -f docker-compose.yml -f compose.rainnexus.yaml images` to verify the local image `arcreel-rainnexus:local`. To update, back up projects and settings, run `git pull --ff-only origin main` in the clone and repeat the build command from `deploy`.
 
 Open <http://localhost:1241> in your browser and sign in as `admin`. If `AUTH_PASSWORD` is empty, ArcReel generates a random password on first startup and writes it back to `deploy/.env`.
 
@@ -196,9 +186,10 @@ Open <http://localhost:1241> in your browser and sign in as `admin`. If `AUTH_PA
 
 Open **Settings**, configure the ArcReel Agent and the text, image, video, and other generation capabilities, then create a project.
 
-For the complete first-run workflow, see [Getting Started](https://docs.arc-reel.com/en/guide/getting-started). For production deployment, upgrades, backups, and reverse proxies, see [Deployment and Operations](https://docs.arc-reel.com/en/ops/deployment).
 
 ## Documentation
+
+These links describe upstream ArcReel. Use the two-file Compose command above for RainNexus installs and updates.
 
 - [Getting Started](https://docs.arc-reel.com/en/guide/getting-started) and the [documentation home](https://docs.arc-reel.com/en/) cover the creative workflow and link to topic guides.
 - [Deployment and Operations](https://docs.arc-reel.com/en/ops/deployment) covers setup, upgrades, and backups.

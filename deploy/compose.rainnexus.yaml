@@ -1,0 +1,7 @@
+# Merge with docker-compose.yml to build both the UI and the server from this checkout.
+services:
+  arcreel:
+    image: arcreel-rainnexus:local
+    build:
+      context: ..
+    pull_policy: build
