@@ -16,6 +16,21 @@
   Turn novels, screenplays, product assets, or a story idea into character-consistent, controllable, cost-trackable short videos that remain editable.
 </p>
 
+## RainNexus · Quick start
+
+**Images** · Qwen Image 2.1 / MiniMax H3 Image / MOSS Image<br>
+**Video with audio** · MiniMax H3 (16:9) &nbsp; · &nbsp; **Speech** · IndexTTS-2.5 (WAV) &nbsp; · &nbsp; **Text** · GLM 5.3 Flash
+
+1. Run this fork’s `main`. In **Settings → Providers and models**, add a custom provider. Choose **RainNexus** on the empty form before entering a key.
+2. Enter your [Model API key](https://nexus.raindroprule.com/console/llm-key). Keep the preset URL and speech path, select the models you want from the six entries and save.
+3. Generate one 16:9 storyboard image at 1K with **Qwen Image 2.1**. Use it as the first frame of a 720p **MiniMax H3** video. For narration, select `xiaohe`.
+
+For images alone, you can [import the three image endpoints](docs/rainnexus.md#english) into stock ArcReel.
+
+[Setup and limits](docs/rainnexus.md) · [API docs](https://nexus.raindroprule.com/documents) · Generation uses paid credits.
+
+---
+
 <p align="center">
   <a href="README.md"><img src="https://img.shields.io/badge/lang-中文-red?style=flat-square" alt="中文"></a>
   <a href="README.en.md"><img src="https://img.shields.io/badge/lang-English-blue?style=flat-square" alt="English"></a>

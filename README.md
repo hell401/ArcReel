@@ -16,6 +16,21 @@
   将小说、剧本、商品素材或一句灵感转化为角色一致、过程可控、成本可追踪且可继续编辑的短视频。
 </p>
 
+## RainNexus · 快速开始
+
+**图像** · Qwen Image 2.1 / MiniMax H3 Image / MOSS Image<br>
+**有声视频** · MiniMax H3 (16:9) &nbsp; · &nbsp; **配音** · IndexTTS-2.5 (WAV) &nbsp; · &nbsp; **文本** · GLM 5.3 Flash
+
+1. 运行本 Fork 的 `main`，打开 **系统设置 → 供应商与模型 → 新建自定义供应商**。在空白表单上先点 **RainNexus**。
+2. 填入 [模型 API Key](https://nexus.raindroprule.com/console/llm-key)，保留预设地址和语音路径。选择需要的模型并保存，六个模型已预填。
+3. 先用 **Qwen Image 2.1** 生成一张 16:9、1K 分镜图，再将它作为 **MiniMax H3** 的首帧生成 720p 视频。旁白可选小禾 `xiaohe`。
+
+只想出图？原版 ArcReel 也可以[单独导入三个图片端点](docs/rainnexus.md)。
+
+[配置与限制](docs/rainnexus.md) · [接口文档](https://nexus.raindroprule.com/documents) · 生成会消耗账户额度。
+
+---
+
 <p align="center">
   <a href="README.md"><img src="https://img.shields.io/badge/lang-中文-red?style=flat-square" alt="中文"></a>
   <a href="README.en.md"><img src="https://img.shields.io/badge/lang-English-blue?style=flat-square" alt="English"></a>
